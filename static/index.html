@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snap &amp; Switch: reorder any business card from one photo</title>
+  <meta name="description" content="Photograph a business card from any printer and get a clean, print-ready file you can update and order again.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="/">Snap &amp; Switch</a>
+    <a class="header-link" href="https://github.com/AymanAl-anasi254150/snap-and-switch">Source code</a>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <h1>Reorder any business card from one photo.</h1>
+      <p class="lead">Photograph a card from any printer. Snap &amp; Switch rebuilds it as a clean, print-ready file that you can update and order again.</p>
+      <ol class="steps">
+        <li><strong>Snap</strong> the card flat on a table, in good light.</li>
+        <li><strong>Check</strong> the rebuild and change anything that's new.</li>
+        <li><strong>Order</strong> the print-ready file.</li>
+      </ol>
+    </section>
+
+    <section class="proof" aria-labelledby="upload-title">
+      <h2 id="upload-title" class="visually-hidden">Upload a photo of your business card</h2>
+      <div class="table">
+        <div class="sheet">
+          <!-- Crop marks and bleed line, in millimetres: an 85 × 55 card with 8 mm around it. -->
+          <svg class="marks" viewBox="0 0 101 71" aria-hidden="true" focusable="false">
+            <rect class="bleed" x="5" y="5" width="91" height="61"/>
+            <g class="crop">
+              <path d="M0 8h3.5M8 0v3.5"/>
+              <path d="M101 8h-3.5M93 0v3.5"/>
+              <path d="M0 63h3.5M8 71v-3.5"/>
+              <path d="M101 63h-3.5M93 71v-3.5"/>
+            </g>
+          </svg>
+
+          <div class="card" id="dropzone">
+            <div class="card-empty" id="empty">
+              <p class="card-prompt">
+                <span class="for-pointer">Drop a photo of a business card here</span>
+                <span class="for-touch">Photograph a business card</span>
+              </p>
+              <!-- On phones this one input offers both the camera and the photo library. -->
+              <input id="photo-input" class="visually-hidden" type="file" accept="image/*">
+              <label class="button primary" for="photo-input">
+                <span class="for-pointer">Choose a photo</span>
+                <span class="for-touch">Take or choose a photo</span>
+              </label>
+            </div>
+            <img id="preview" class="card-photo" alt="Your uploaded card photo" hidden>
+            <p class="card-busy" id="busy" hidden>Uploading…</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="strip-row">
+        <div class="strip" aria-hidden="true">
+          <span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span>
+          <span class="k75"></span><span class="k50"></span><span class="k25"></span>
+        </div>
+        <p class="spec">Standard card, 85 × 55 mm</p>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="button quiet" id="reset" type="button" hidden>Use another photo</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>A prototype by Ayman Al-anasi, built for an application to HelloPrint. Not affiliated with HelloPrint.</p>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
