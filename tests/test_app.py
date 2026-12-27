@@ -103,3 +103,19 @@ def test_tiny_photo_is_refused():
 def test_oversized_upload_is_refused():
     r = upload(b"\xff" * (MAX_UPLOAD_BYTES + 10))
     assert r.status_code == 413
+
+
+def test_card_in_photo_is_found_and_straightened():
+    img = Image.new("RGB", (1600, 1200), (60, 70, 80))
+    img.paste((250, 250, 250), (300, 300, 1150, 850))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    body = upload(buf.getvalue()).json()
+    assert body["card_found"] is True
+    assert body["corners"][0] == pytest.approx([300 / 1600, 300 / 1200], abs=0.01)
+
+
+def test_photo_without_a_card_says_so():
+    body = upload(make_jpeg()).json()
+    assert body["card_found"] is False
+    assert body["corners"] is None

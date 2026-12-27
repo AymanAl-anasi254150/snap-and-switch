@@ -73,9 +73,9 @@ async function handleFile(file) {
       throw new Error(data.detail || "The upload didn't go through. Check your connection and try again.");
     }
     els.preview.src = data.preview;
-    els.status.textContent =
-      `Photo received, ${data.width} × ${data.height} px. ` +
-      "Finding and straightening the card is the next step being built.";
+    els.status.textContent = data.card_found
+      ? "Card found and straightened. Reading the text on it is the next step being built."
+      : "No card found in this photo. Lay the card flat on a plain table in a different colour, with all four corners in view, and try again.";
     els.reset.hidden = false;
   } catch (err) {
     showError(err.message);

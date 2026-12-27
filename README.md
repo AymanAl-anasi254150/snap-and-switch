@@ -25,7 +25,7 @@ photo ─▶ find and straighten the card ─▶ read it (vision model) ─▶ C
 | Day | Stage | Status |
 | --- | --- | --- |
 | 1 | Upload page, API, tests | Done |
-| 2 | Find and straighten the card in the photo | |
+| 2 | Find and straighten the card in the photo | Done, tested on generated photos; real cards next |
 | 3 | Read the card with a vision model | |
 | 4 | Render a print-ready PDF | |
 | 5 | Logo to vector | |
@@ -42,7 +42,7 @@ photo ─▶ find and straighten the card ─▶ read it (vision model) ─▶ C
 Everything runs on free tiers.
 
 - **FastAPI** on **Vercel**: the website, the API and (later) the MCP endpoint in one Python function.
-- **Pillow** for photo handling. Coming: **OpenCV** to find the card, a **Gemini** vision model to read it, **vtracer** for logos, **ReportLab** for the PDF.
+- **Pillow** for photo handling. **OpenCV** to find and straighten the card. Coming: a **Gemini** vision model to read it, **vtracer** for logos, **ReportLab** for the PDF.
 - **Archivo** typeface, self-hosted (SIL Open Font License).
 
 ## Run it locally

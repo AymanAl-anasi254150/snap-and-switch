@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from snap import __version__
+from snap.detect import find_card, straighten
 from snap.images import PhotoError, load_photo, to_data_url
 from snap.products import PRODUCTS
 
@@ -48,12 +49,12 @@ def products() -> list[dict]:
 
 
 @app.post("/api/photo")
-async def receive_photo(photo: UploadFile = File(...)) -> dict:
-    """Accept a card photo and return a normalised preview.
+def receive_photo(photo: UploadFile = File(...)) -> dict:
+    """Find the card in a photo and return it straightened.
 
-    Later stages hook in here: find and straighten the card, read it, rebuild it.
+    When no card is found, `card_found` is false and the preview is the whole photo.
     """
-    data = await photo.read(MAX_UPLOAD_BYTES + 1)
+    data = photo.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=413,
@@ -64,11 +65,14 @@ async def receive_photo(photo: UploadFile = File(...)) -> dict:
     except PhotoError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    found = find_card(img)
     return {
         "width": img.width,
         "height": img.height,
-        "preview": to_data_url(img),
-        "status": "received",
+        "card_found": found is not None,
+        "corners": found.corners.round(4).tolist() if found else None,
+        "score": found.score if found else None,
+        "preview": to_data_url(straighten(img, found.corners) if found else img, max_side=1200),
     }
 
 
