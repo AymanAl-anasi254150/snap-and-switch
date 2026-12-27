@@ -4,7 +4,6 @@ Vercel finds `app` here and runs it as one Python function. Locally:
     uvicorn app:app --reload
 """
 
-import os
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -15,6 +14,7 @@ from snap import __version__
 from snap.detect import find_card, straighten
 from snap.images import PhotoError, load_photo, to_data_url
 from snap.products import PRODUCTS
+from snap.reader import read_card
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -31,12 +31,8 @@ app = FastAPI(
 
 @app.get("/api/health")
 def health() -> dict:
-    """Liveness check. Also reports whether the AI key is set, without revealing it."""
-    return {
-        "status": "ok",
-        "version": __version__,
-        "ai_key_configured": bool(os.environ.get("GEMINI_API_KEY")),
-    }
+    """Liveness check."""
+    return {"status": "ok", "version": __version__}
 
 
 @app.get("/api/products")
@@ -50,9 +46,10 @@ def products() -> list[dict]:
 
 @app.post("/api/photo")
 def receive_photo(photo: UploadFile = File(...)) -> dict:
-    """Find the card in a photo and return it straightened.
+    """Find the card in a photo, straighten it and read it.
 
-    When no card is found, `card_found` is false and the preview is the whole photo.
+    `card` is a CardSpec (see snap/spec.py). When no card is found, `card_found`
+    is false, `card` is null and the preview is the whole photo. Nothing is stored.
     """
     data = photo.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
@@ -66,13 +63,15 @@ def receive_photo(photo: UploadFile = File(...)) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     found = find_card(img)
+    spec = None
+    if found:
+        img, spec = read_card(straighten(img, found.corners))
     return {
-        "width": img.width,
-        "height": img.height,
         "card_found": found is not None,
         "corners": found.corners.round(4).tolist() if found else None,
         "score": found.score if found else None,
-        "preview": to_data_url(straighten(img, found.corners) if found else img, max_side=1200),
+        "card": spec.model_dump() if spec else None,
+        "preview": to_data_url(img, max_side=1200),
     }
 
 

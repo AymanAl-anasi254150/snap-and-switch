@@ -103,6 +103,7 @@ body {
 }
 
 .site-footer p { margin: 0; }
+.site-footer p + p { margin-top: 0.35rem; }
 
 /* Layout ----------------------------------------------------------------- */
 
@@ -114,6 +115,9 @@ body {
   gap: clamp(2.5rem, 6vw, 5.5rem);
   align-items: center;
 }
+
+/* With a result the right column gets long; keep the headline at the top. */
+.layout.has-result { align-items: start; }
 
 /* Intro ------------------------------------------------------------------ */
 
@@ -239,6 +243,25 @@ h1 {
   background: var(--table);
 }
 
+/* Outlines around the lines that were read: cyan, like every other mark that isn't printed. */
+.outlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.outline {
+  position: absolute;
+  outline: 1px solid var(--cyan);
+  outline-offset: 2px;
+  opacity: 0.55;
+}
+
+.outline.is-active {
+  outline-width: 2px;
+  opacity: 1;
+}
+
 .card-busy {
   position: absolute;
   inset: auto 0 0;
@@ -248,6 +271,19 @@ h1 {
   color: var(--paper);
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+.sheet.is-portrait {
+  aspect-ratio: 71 / 101;
+  width: min(100%, 21rem);
+  margin-inline: auto;
+}
+
+.sheet.is-portrait .card {
+  left: calc(8 / 71 * 100%);
+  top: calc(8 / 101 * 100%);
+  width: calc(55 / 71 * 100%);
+  height: calc(85 / 101 * 100%);
 }
 
 /* Control strip ---------------------------------------------------------- */
@@ -295,6 +331,72 @@ h1 {
   color: var(--magenta);
   font-weight: 600;
 }
+
+/* What was read ---------------------------------------------------------- */
+
+.reading {
+  margin-top: 2rem;
+}
+
+.reading h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding-block: 0.65rem;
+  border-top: 1px solid var(--table);
+}
+
+.line:hover { background: linear-gradient(to right, transparent, #f5f7f9 1rem); }
+
+.line-role {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.line-body {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.line-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.line-detail,
+.note {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.45em;
+  box-shadow: 0 0 0 1px rgb(20 33 61 / 0.25);
+}
+
+.line-check {
+  color: var(--magenta);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.note { margin: 0.75rem 0 0; }
 
 /* Buttons ---------------------------------------------------------------- */
 
@@ -373,6 +475,10 @@ h1 {
   }
 
   .steps { margin-top: 1.75rem; }
+}
+
+@media (max-width: 30rem) {
+  .line { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 26rem) {

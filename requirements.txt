@@ -3,3 +3,5 @@ python-multipart==0.0.37
 pillow==13.0.0
 numpy==2.5.5
 opencv-python-headless==5.1.0.95
+onnxruntime==1.32.0
+rapidocr==3.10.1
