@@ -17,9 +17,10 @@ from PIL import Image, ImageDraw, ImageFont
 from snap.fonts import Face, faces
 
 DRAW_PX = 80  # em size for candidate drawings
-FIT_HEIGHT = 40  # px; photo and drawing are compared at this ink height
+FIT_HEIGHT = 32  # px; photo and drawing are compared at this ink height
 NATURAL = 0.035  # up to this much wider or narrower (log scale) counts as normal spacing
 MAX_FAMILIES = 3  # few cards mix more fonts than this
+ITALIC_COST = 0.025  # italic is rare on cards, so it has to fit clearly better than upright
 SHORTLIST = 28  # fonts per line that get a second, closer look
 DEFAULT_BLUR = 2.0  # card pixels, 20 of them per mm
 BLURS = (0.8, 1.4, 2.0, 2.7, 3.5, 4.5)
@@ -145,14 +146,16 @@ def _pick_families(inks: list[Ink], options: list[dict[Face, Look]]) -> list[str
 
 
 def _agree_on_weight(looks: list[Look | None], options: list[dict[Face, Look]]) -> None:
-    """Light and regular are hard to tell apart in one line, so lines of one size decide together."""
+    """Light and regular, or upright and italic, can be hard to tell apart in one line.
+
+    So lines of one size decide together, and a line only differs with good reason.
+    """
     for i, look in enumerate(looks):
         if look is None:
             continue
         group = [
             j for j, other in enumerate(looks)
-            if other and other.face.family == look.face.family and other.face.italic == look.face.italic
-            and abs(np.log(other.em_px / look.em_px)) < 0.09
+            if other and other.face.family == look.face.family and abs(np.log(other.em_px / look.em_px)) < 0.09
         ]
         votes = {
             face: sum(options[j][face].fit for j in group)
@@ -192,7 +195,7 @@ def _rank(ink: Ink, options: tuple[Face, ...] | list[Face], blur: float) -> list
             continue
         shot = _photographed(face, ink.text, 0.0, blur, height)
         stretch = float(np.log((width / height) / (shot.cover.shape[1] / shot.cover.shape[0])))
-        fit = _similarity(photo, shot.cover) - max(0.0, abs(stretch) - NATURAL) * 1.2
+        fit = _similarity(photo, shot.cover) - max(0.0, abs(stretch) - NATURAL) * 1.2 - ITALIC_COST * face.italic
         ranked.append(_Candidate(fit, face, shot, stretch))
     return sorted(ranked, key=lambda c: -c.fit)
 
@@ -224,7 +227,7 @@ def _tracked(ink: Ink, photo: np.ndarray, face: Face, shape: tuple[int, int], bl
         return None
     shot = _photographed(face, ink.text, round(extra, 1), blur, height)
     # Spaced capitals are a normal design choice, spaced lowercase hardly ever is.
-    penalty = 0.015 if ink.text.isupper() else 0.05
+    penalty = (0.015 if ink.text.isupper() else 0.05) + ITALIC_COST * face.italic
     return _similarity(photo, shot.cover) - penalty, extra / DRAW_PX, shot
 
 

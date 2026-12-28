@@ -35,7 +35,7 @@ Measured with `python -m evals.run --seeds 5`: eight invented cards, each "photo
 | Right label (name, phone…) | 100% | 100% |
 | Bold or not | 99.6% | 98% |
 | Position error, median | 0.05 mm | 0.08 mm |
-| Size error, median | 0.7% | 1.0% |
+| Size error, median | 0.6% | 1.0% |
 
 Known gap: the reader turns the Turkish "ı" into "i".
 

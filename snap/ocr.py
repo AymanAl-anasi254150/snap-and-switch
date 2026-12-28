@@ -33,7 +33,7 @@ def _engine():
             "Global.use_cls": False,  # we turn the whole card instead of single lines
             "Global.max_side_len": 2000,
             "Det.limit_type": "max",
-            "Det.limit_side_len": 1088,  # finding text works on a smaller copy, reading does not
+            "Det.limit_side_len": 832,  # finding text works on a smaller copy, reading does not
         }
     )
     _latin_only(engine._load_rec_model())

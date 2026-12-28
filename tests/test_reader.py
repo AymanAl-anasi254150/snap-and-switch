@@ -2,12 +2,13 @@
 
 import numpy as np
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from evals.cards import CARDS
 from evals.run import score
 from evals.synth import draw_card, take_photo
 from snap.detect import find_card, straighten
+from snap.fonts import find_face
 from snap.reader import _reading_order, read_card
 
 BY_ID = {card.id: card for card in CARDS}
@@ -33,6 +34,25 @@ def test_a_card_photographed_sideways_or_upside_down_is_turned(degrees):
     _, spec = read_card(flat.resize((1700, 1100)).rotate(degrees, expand=True))
     assert spec.orientation == "landscape"
     assert "Tandartspraktijk Lindehof" in [line.text for line in spec.front.lines]
+
+
+def test_upright_text_is_not_called_italic():
+    """A line set slightly wider than normal once came out as italic, because slanted letters are wider."""
+    line = "Molenstraat 48, 3011 ZX Rotterdam"
+    art = Image.new("RGB", (1700, 1100), "white")
+    pen, font, x = ImageDraw.Draw(art), ImageFont.truetype(str(find_face("Arimo").path), 50), 130
+    for char in line:
+        pen.text((x, 900), char, font=font, fill="black", anchor="ls")
+        x += font.getlength(char) + 1  # 2% extra space
+    _, spec = read_card(art)
+    assert [(ln.text, ln.style.font, ln.style.italic) for ln in spec.front.lines] == [(line, "Arimo", False)]
+
+
+def test_italic_text_is_recognised():
+    card = BY_ID["lawyer"]
+    photo, _ = take_photo(draw_card(card)[0], card.table, seed=3, hard=True)
+    _, spec = read_card(straighten(photo, find_card(photo).corners))
+    assert {line.text for line in spec.front.lines if line.style.italic} == {"Advocaten sinds 1987"}
 
 
 def test_colours_survive_warm_light():
